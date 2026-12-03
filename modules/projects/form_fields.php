@@ -5,9 +5,11 @@ $p = $project ?? [];
 $v = function(string $key, string $default = '') use ($p): string {
     return htmlspecialchars($p[$key] ?? $default, ENT_QUOTES, 'UTF-8');
 };
-$stackArr  = json_decode($p['stack']        ?? '[]', true) ?: [];
-$colorsArr = json_decode($p['stack_colors'] ?? '[]', true) ?: [];
-$imagesArr = json_decode($p['images']       ?? '[]', true) ?: [];
+$stackArr    = json_decode($p['stack']        ?? '[]', true) ?: [];
+$colorsArr   = json_decode($p['stack_colors'] ?? '[]', true) ?: [];
+$imagesArr   = json_decode($p['images']       ?? '[]', true) ?: [];
+$featuresArr = json_decode($p['features']     ?? '[]', true) ?: [];
+$statsArr    = json_decode($p['stats']        ?? '{}', true) ?: [];
 
 // Define classes here to keep HTML clean
 $frmL = "block text-sm text-slate-300 font-medium mb-1.5";
@@ -16,9 +18,15 @@ $frmI = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-2.5 text-
 
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
     <!-- Title -->
-    <div class="sm:col-span-2">
+    <div>
         <label class="<?= $frmL ?>">عنوان المشروع <span class="text-red-400">*</span></label>
         <input type="text" name="title" required value="<?= $v('title') ?>" class="<?= $frmI ?>" placeholder="e.g. منصة تعليمية MERN">
+    </div>
+
+    <!-- Title Line 2 -->
+    <div>
+        <label class="<?= $frmL ?>">السطر الثاني للعنوان (اختياري)</label>
+        <input type="text" name="title_line2" value="<?= $v('title_line2') ?>" class="<?= $frmI ?>" placeholder="e.g. WooCommerce">
     </div>
 
     <!-- Type -->
@@ -84,6 +92,51 @@ $frmI = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-2.5 text-
         <label class="<?= $frmL ?>">رابط Figma <span class="text-slate-500 font-normal ml-1">(اختياري)</span></label>
         <input type="text" name="figma_url" value="<?= $v('figma_url', '#') ?>"
                class="<?= $frmI ?>" placeholder="https://www.figma.com/...">
+    </div>
+
+    <!-- Stats -->
+    <div class="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4 mt-2">
+        <div>
+            <label class="<?= $frmL ?>">المدة (Duration)</label>
+            <input type="text" name="stats[duration]" value="<?= htmlspecialchars($statsArr['duration'] ?? '', ENT_QUOTES) ?>" class="<?= $frmI ?>" placeholder="e.g. 6 أسابيع">
+        </div>
+        <div>
+            <label class="<?= $frmL ?>">الدور (Role)</label>
+            <input type="text" name="stats[role]" value="<?= htmlspecialchars($statsArr['role'] ?? '', ENT_QUOTES) ?>" class="<?= $frmI ?>" placeholder="e.g. Full Stack">
+        </div>
+        <div>
+            <label class="<?= $frmL ?>">الحالة (Status)</label>
+            <input type="text" name="stats[status]" value="<?= htmlspecialchars($statsArr['status'] ?? '', ENT_QUOTES) ?>" class="<?= $frmI ?>" placeholder="e.g. مكتمل">
+        </div>
+        <div>
+            <label class="<?= $frmL ?>">السنة (Year)</label>
+            <input type="text" name="stats[year]" value="<?= htmlspecialchars($statsArr['year'] ?? '', ENT_QUOTES) ?>" class="<?= $frmI ?>" placeholder="e.g. 2024">
+        </div>
+    </div>
+</div>
+
+<!-- Features -->
+<div class="bg-slate-800/40 border border-white/5 rounded-xl p-5 space-y-3 mt-5">
+    <div class="flex items-center justify-between">
+        <label class="text-sm font-semibold text-white">المميزات (Features)</label>
+        <button type="button" onclick="addFeatureRow()"
+                class="text-xs px-3 py-1.5 bg-sky-500/20 text-sky-400 rounded-lg hover:bg-sky-500/30 transition-all">
+            + إضافة ميزة
+        </button>
+    </div>
+    <div id="features-container" class="space-y-2">
+        <?php
+        $featuresList = count($featuresArr) > 0 ? $featuresArr : [''];
+        foreach ($featuresList as $feat):
+            $featVal = htmlspecialchars($feat, ENT_QUOTES);
+        ?>
+        <div class="flex gap-2 feature-row">
+            <input type="text" name="features[]" value="<?= $featVal ?>" placeholder="مثال: نظام دفع متعدد..."
+                   class="<?= $frmI ?> flex-1 text-sm">
+            <button type="button" onclick="this.closest('.feature-row').remove()"
+                    class="px-2.5 py-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-all text-xs">✕</button>
+        </div>
+        <?php endforeach; ?>
     </div>
 </div>
 
@@ -167,6 +220,15 @@ function addImageRow() {
         <div class="flex gap-2 image-row">
             <input type="text" name="images[]" placeholder="https://..." class="<?= $frmI ?> flex-1 text-sm">
             <button type="button" onclick="this.closest('.image-row').remove()"
+                    class="px-2.5 py-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-all text-xs">✕</button>
+        </div>`);
+}
+function addFeatureRow() {
+    const c = document.getElementById('features-container');
+    c.insertAdjacentHTML('beforeend', `
+        <div class="flex gap-2 feature-row">
+            <input type="text" name="features[]" placeholder="مثال: نظام دفع متعدد..." class="<?= $frmI ?> flex-1 text-sm">
+            <button type="button" onclick="this.closest('.feature-row').remove()"
                     class="px-2.5 py-1.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-lg transition-all text-xs">✕</button>
         </div>`);
 }

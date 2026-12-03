@@ -24,6 +24,7 @@ function cleanArray(array $arr): array {
 $data = [
     'id'           => $id,
     'title'        => trim($_POST['title'] ?? ''),
+    'title_line2'  => trim($_POST['title_line2'] ?? ''),
     'type'         => trim($_POST['type'] ?? ''),
     'type_bg'      => trim($_POST['type_bg'] ?? 'rgba(255,255,255,0.1)'),
     'type_color'   => trim($_POST['type_color'] ?? '#ffffff'),
@@ -33,9 +34,16 @@ $data = [
     'github_url'   => trim($_POST['github_url'] ?? '#'),
     'figma_url'    => trim($_POST['figma_url'] ?? '#'),
     'sort_order'   => (int)($_POST['sort_order'] ?? 0),
+    'features'     => json_encode(cleanArray($_POST['features'] ?? [])),
     'stack'        => json_encode(cleanArray($_POST['stack'] ?? [])),
     'stack_colors' => json_encode(cleanArray($_POST['stack_colors'] ?? [])),
     'images'       => json_encode(cleanArray($_POST['images'] ?? [])),
+    'stats'        => json_encode([
+        'duration' => trim($_POST['stats']['duration'] ?? ''),
+        'role'     => trim($_POST['stats']['role'] ?? ''),
+        'status'   => trim($_POST['stats']['status'] ?? ''),
+        'year'     => trim($_POST['stats']['year'] ?? ''),
+    ], JSON_UNESCAPED_UNICODE),
 ];
 
 if (empty($data['title'])) {
@@ -47,11 +55,11 @@ if (empty($data['title'])) {
 
 $stmt = $db->prepare("
     UPDATE projects SET
-        title=:title, type=:type, type_bg=:type_bg, type_color=:type_color,
-        short_desc=:short_desc, full_desc=:full_desc,
+        title=:title, title_line2=:title_line2, type=:type, type_bg=:type_bg, type_color=:type_color,
+        short_desc=:short_desc, full_desc=:full_desc, features=:features,
         live_url=:live_url, github_url=:github_url, figma_url=:figma_url,
         sort_order=:sort_order, stack=:stack,
-        stack_colors=:stack_colors, images=:images
+        stack_colors=:stack_colors, stats=:stats, images=:images
     WHERE id=:id
 ");
 $stmt->execute($data);
